@@ -323,6 +323,9 @@ local signature_handler = function(err, result, ctx, config)
   if result.activeParameter == vim.NIL then
     result.activeParameter = nil
   end
+  if result.activeSignature == vim.NIL then
+    result.activeSignature = nil
+  end
   for _, sig in ipairs(result.signatures) do
     if sig.activeParameter == vim.NIL then
       sig.activeParameter = nil
@@ -340,7 +343,7 @@ local signature_handler = function(err, result, ctx, config)
 
   if config.trigger_from_next_sig then
     if #result.signatures > 1 then
-      local cnt = math.abs(config.activeSignature - result.activeSignature)
+      local cnt = math.abs(config.activeSignature - (result.activeSignature or 0))
       for _ = 1, cnt do
         local m = result.signatures[1]
         table.insert(result.signatures, #result.signatures + 1, m)
