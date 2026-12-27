@@ -344,6 +344,29 @@ describe('should show signature ', function()
     eq(nil, handler_result)
   end)
 
+  it('cycles overloads when the server omits activeSignature', function()
+    local ctx = {
+      method = 'textDocument/signatureHelp',
+      client_id = 1,
+      bufnr = vim.api.nvim_get_current_buf(),
+    }
+    local cycle = {
+      trigger_from_next_sig = true,
+      activeSignature = 1,
+      line_to_cursor = 'func(',
+      triggered_chars = { '(' },
+    }
+
+    for _, active in ipairs({ false, vim.NIL }) do
+      local response = vim.deepcopy(result_ccls)
+      response.activeSignature = active or nil
+      local second_label = response.signatures[2].label
+      signature.signature_handler(nil, response, ctx, cycle)
+      eq(second_label, response.signatures[1].label)
+      eq(1, response.cfgActiveSignature)
+    end
+  end)
+
   it('should show multi signature csharp', function()
     local cfg_cs = {
       check_completion_visible = true,
